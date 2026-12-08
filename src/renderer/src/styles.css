@@ -1,0 +1,213 @@
+/* =====================================================================
+   ESTILOS. Tudo gira em torno de VARIÁVEIS CSS (--nome). O React coloca três
+   atributos no <html>: data-tema (claro|escuro), data-estilo (glass|limpo) e
+   as variáveis --destaque / --destaque-texto (cor de destaque escolhida).
+   O CSS só escolhe o conjunto de valores certo para cada combinação.
+   ===================================================================== */
+:root { --destaque:#F2F2F4; --destaque-texto:#1A1A1C }
+
+/* ---- Tema escuro (padrão) ---- */
+:root, [data-tema='escuro'] {
+  --bg:#121214; --texto:#F2F2F4; --texto2:rgba(235,235,245,.62);
+  --painel:rgba(255,255,255,.035); --painel-borda:rgba(255,255,255,.07);
+  --vidro:rgba(255,255,255,.08); --vidro-hover:rgba(255,255,255,.15);
+  --borda:rgba(255,255,255,.12); --brilho:rgba(255,255,255,.14); --sombra:rgba(0,0,0,.35);
+  --ativo:rgba(255,255,255,.12); --campo:rgba(255,255,255,.05); --trilho:rgba(255,255,255,.1);
+  --blob1:rgba(150,160,180,.1); --blob2:rgba(255,255,255,.04); --laranja:#FF8A1F;
+}
+/* ---- Tema claro ---- */
+[data-tema='claro'] {
+  --bg:#F3F3F6; --texto:#1D1D1F; --texto2:#6E6E73;
+  --painel:rgba(255,255,255,.55); --painel-borda:rgba(255,255,255,.9);
+  --vidro:rgba(255,255,255,.6); --vidro-hover:rgba(255,255,255,.95);
+  --borda:rgba(255,255,255,.9); --brilho:rgba(255,255,255,.9); --sombra:rgba(0,0,0,.07);
+  --ativo:rgba(0,0,0,.07); --campo:rgba(255,255,255,.7); --trilho:rgba(0,0,0,.1);
+  --blob1:rgba(160,172,196,.3); --blob2:rgba(200,200,208,.5); --laranja:#E8590C;
+}
+/* ---- Estilo "limpo": cores lisas, sem vidro, sem manchas ---- */
+[data-tema='escuro'][data-estilo='limpo'] {
+  --bg:#161618; --painel:#1D1D20; --painel-borda:#26262A; --vidro:#2A2A2E; --vidro-hover:#37373C;
+  --borda:#323237; --campo:#26262A; --ativo:#303035; --trilho:#303035;
+}
+[data-tema='claro'][data-estilo='limpo'] {
+  --bg:#EDEDF0; --painel:#FFFFFF; --painel-borda:#E3E3E8; --vidro:#F0F0F3; --vidro-hover:#E2E2E8;
+  --borda:#DADADF; --campo:#F0F0F3; --ativo:#E7E7EC; --trilho:#E3E3E8;
+}
+[data-estilo='limpo'] .blob { display:none }
+[data-estilo='limpo'] .painel, [data-estilo='limpo'] .vidro { backdrop-filter:none; box-shadow:none }
+
+* { box-sizing:border-box }
+html, body, #root { height:100%; margin:0 }
+body { background:var(--bg); color:var(--texto); -webkit-font-smoothing:antialiased;
+  font-family:'Inter Variable','Inter',-apple-system,'Segoe UI',sans-serif }
+button, input, select { font:inherit; color:inherit }
+button { cursor:pointer }
+button:disabled { opacity:.35; cursor:default }
+:focus-visible { outline:2px solid var(--texto2); outline-offset:2px }
+
+/* Fundo com manchas suaves (só no estilo glass) */
+.app { position:relative; height:100%; overflow:hidden }
+.blob { position:absolute; border-radius:50%; filter:blur(90px) }
+.blob1 { left:-60px; top:-80px; width:420px; height:420px; background:var(--blob1) }
+.blob2 { right:-40px; bottom:-100px; width:460px; height:460px; background:var(--blob2) }
+.layout { position:relative; display:flex; gap:16px; padding:36px 16px 16px; height:100% }
+/* Faixa do topo: mostra o nome do app e serve para arrastar a janela (os botões do Windows ficam à direita) */
+.barra-titulo { position:absolute; top:0; left:0; right:0; height:36px; -webkit-app-region:drag; z-index:5; display:flex; align-items:center; gap:7px; padding:0 18px; font-size:12px; font-weight:500; color:var(--texto2) }
+
+/* PAINÉIS (barra lateral e área principal): superfície quase lisa, discreta */
+.painel { background:var(--painel); border:1px solid var(--painel-borda); backdrop-filter:blur(24px) saturate(140%); box-shadow:0 10px 30px var(--sombra) }
+/* VIDRO: o efeito fica nos botões — fundo translúcido, desfoque leve e brilho fino no topo */
+.vidro { background:var(--vidro); backdrop-filter:blur(14px) saturate(150%); border:1px solid var(--borda); box-shadow:inset 0 1px 0 var(--brilho), 0 4px 14px var(--sombra) }
+
+/* ANIMAÇÕES DE HOVER (valem nos dois estilos). Só crescem (scale > 1), nunca encolhem,
+   para a área clicável nunca ficar menor que o botão. */
+button { transition:background-color .2s, opacity .12s, transform .18s ease, filter .2s }
+button:hover:not(:disabled) { transform:scale(1.04); filter:brightness(1.1) }
+.vidro:hover:not(:disabled) { background:var(--vidro-hover); filter:none }
+.navbtn:hover:not(:disabled):not(.ativo) { background:var(--ativo); transform:none; filter:none }
+.passo:hover:not(:disabled), .pilula:hover:not(:disabled) { transform:scale(1.1) }
+button:active:not(:disabled) { opacity:.8 }
+
+.sidebar { width:184px; padding:22px 10px; border-radius:26px; display:flex; flex-direction:column; gap:4px }
+.marca { display:flex; align-items:center; gap:8px; font-size:15px; font-weight:600; padding:0 14px 18px }
+.navbtn { height:38px; text-align:left; padding:0 14px; border:0; border-radius:14px; background:transparent; color:var(--texto2); font-size:14px }
+.navbtn.ativo { background:var(--ativo); color:var(--texto) }
+.principal { position:relative; flex:1; min-width:0; border-radius:26px; padding:20px 32px 24px; display:flex; flex-direction:column; overflow:auto }
+.btn-tema { z-index:10; position:absolute; top:16px; right:16px; width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; padding:0 }
+.btn-tema svg { pointer-events:none }
+.h1 { margin:0 0 20px; font-size:28px; font-weight:700; letter-spacing:-.6px }
+.dica { font-size:13px; color:var(--texto2) }
+
+/* Botões. O principal usa a COR DE DESTAQUE escolhida em Ajustes */
+.btn-principal { height:46px; padding:0 34px; border:0; border-radius:23px; background:var(--destaque); color:var(--destaque-texto); font-size:15px; font-weight:600 }
+.btn-vidro { height:46px; padding:0 26px; border-radius:23px; font-size:15px }
+.btn-redondo { width:46px; height:46px; border-radius:50%; display:flex; align-items:center; justify-content:center; padding:0 }
+.passo { width:30px; height:30px; border:0; border-radius:50%; background:var(--ativo); font-size:17px; line-height:1; padding:0 }
+.pilula { min-width:34px; height:28px; padding:0 6px; border:0; border-radius:14px; background:var(--ativo); font-size:12px; font-weight:500 }
+.link { border:0; background:none; padding:4px 0; font-size:12px; color:var(--texto2); text-decoration:underline }
+
+/* Tela do timer */
+.tela { position:relative; isolation:isolate; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px }
+.titulo { width:300px; border:0; outline:0; background:transparent; text-align:center; font-size:22px; font-weight:600; letter-spacing:-.4px }
+.titulo:focus-visible { outline:0 }
+.cartao-tempo { width:400px; padding:6px 18px; border-radius:20px; background:var(--campo); border:1px solid var(--borda) }
+.linha-tempo { display:flex; align-items:center; justify-content:space-between; height:44px; font-size:14px }
+.linha-tempo + .linha-tempo { border-top:1px solid var(--borda) }
+.passos { display:flex; align-items:center; gap:6px }
+.valor-tempo { min-width:62px; text-align:center; font-weight:500; font-variant-numeric:tabular-nums }
+.anel-caixa { --calor:0; position:relative; width:230px; height:230px } /* --calor: 0 = normal, 1 = laranja (Anel.jsx) */
+.anel { transform:rotate(-90deg) }
+.anel circle { fill:none; stroke-width:5 }
+.anel-trilho { stroke:var(--trilho) }
+.anel-prog { stroke:color-mix(in srgb, var(--laranja) calc(var(--calor) * 100%), var(--destaque)); stroke-linecap:round }
+.anel-centro { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px }
+.fase { font-size:14px; font-weight:500; color:var(--texto2) }
+.tempo { font-family:'Outfit Variable','Inter Variable',sans-serif; font-size:64px; font-weight:200; letter-spacing:-1px; font-variant-numeric:tabular-nums;
+  color:color-mix(in srgb, var(--laranja) calc(var(--calor) * 100%), var(--texto)); transition:color .2s }
+.botoes { display:flex; align-items:center; gap:12px }
+
+/* Livros */
+.grade { display:flex; flex-wrap:wrap; gap:20px }
+.livro { width:130px; border:0; background:none; padding:0; text-align:left; display:flex; flex-direction:column }
+.livro-abrir { border:0; background:none; padding:0; text-align:left }
+.capa { width:100%; height:150px; border-radius:12px; padding:10px; display:flex; align-items:flex-end; font-size:13px; font-weight:600;
+  background:linear-gradient(160deg,var(--ativo),var(--trilho)); overflow:hidden; word-break:break-word }
+.capa-add { align-items:center; justify-content:center; font-size:32px; font-weight:300; background:none; border:1.5px dashed var(--texto2); color:var(--texto2) }
+.livro-nome, .livro-info { margin-top:8px; font-size:13px }
+.livro-nome { font-weight:600 }
+.livro-info { color:var(--texto2); font-size:12px }
+.leitor { flex:1; display:flex; flex-direction:column; min-height:0; gap:14px }
+.barra { display:flex; align-items:center; gap:10px; padding-right:52px }
+.leitor-titulo { flex:1; font-size:14px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.campo-pagina { width:64px; height:32px; padding:0 8px; text-align:center; border-radius:10px; border:1px solid var(--borda); background:var(--campo) }
+.pagina { flex:1; overflow:auto; display:flex; justify-content:center; border-radius:14px }
+.pagina canvas { max-width:100%; height:auto; align-self:flex-start; background:#fff; border-radius:6px }
+
+/* Ajustes */
+.secao { margin-bottom:24px }
+.secao-nome { font-size:13px; font-weight:500; color:var(--texto2); margin-bottom:10px }
+.seg { display:inline-flex; padding:3px; border-radius:12px; background:var(--campo); border:1px solid var(--borda) }
+.seg button { height:30px; padding:0 20px; border:0; border-radius:9px; background:transparent; color:var(--texto2); font-size:13px }
+.seg button.ativo { background:var(--ativo); color:var(--texto); font-weight:500 }
+.cores { display:flex; gap:12px }
+.cor { width:30px; height:30px; border-radius:50%; border:0; padding:0 }
+.cor.sel { box-shadow:0 0 0 2px var(--bg), 0 0 0 4px var(--texto) }
+.linha-ajuste { display:flex; gap:12px; align-items:center }
+.campo { height:40px; padding:0 14px; border-radius:14px; border:1px solid var(--borda); background:var(--campo); min-width:200px }
+.campo option { color:#1D1D1F }
+.range { width:260px; accent-color:var(--destaque) }
+
+/* Cozy */
+.cartao-jogo { width:210px; padding:18px; border-radius:22px; text-align:left; display:flex; flex-direction:column; gap:8px }
+.jogo-nome { font-size:17px; font-weight:600 }
+.jogo-desc { font-size:13px; color:var(--texto2); line-height:1.4; flex:1 }
+.jogo-tag { font-size:12px; font-weight:500; color:var(--texto2) }
+.jogo { display:flex; flex-direction:column; align-items:center; gap:14px }
+.jogo-barra { display:flex; align-items:center; gap:14px; align-self:stretch; padding-right:52px }
+.jogo-pontos { flex:1; font-size:14px; font-weight:500 }
+.tabuleiro { position:relative; border-radius:18px; background:var(--campo); border:1px solid var(--borda); overflow:hidden }
+.tabuleiro canvas { display:block }
+.fim { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; background:var(--painel); backdrop-filter:blur(8px); font-weight:600 }
+
+/* Transições suaves ao trocar de tema e entrada das telas */
+body, .painel, .blob { transition:background-color .35s, color .35s, border-color .35s }
+@keyframes entrar { from { opacity:0; transform:translateY(6px) } to { opacity:1; transform:none } }
+.entrada, .tela, .leitor { animation:entrar .28s ease backwards }
+/* Textos sem interação usam a seta padrão e não são selecionáveis; campos de digitação continuam normais */
+body { cursor:default; user-select:none; -webkit-user-select:none }
+input { user-select:text; -webkit-user-select:text }
+@media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important } }
+
+/* Sobre */
+.sobre { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px }
+.sobre-nome { font-family:'Outfit Variable','Inter Variable',sans-serif; font-size:56px; font-weight:200; letter-spacing:-1px }
+.sobre-versao { padding:4px 14px; border-radius:14px; background:var(--ativo); font-size:13px; font-weight:500 }
+.sobre-lista { margin-top:14px }
+a { color:var(--texto); cursor:pointer }
+a:hover { opacity:.75 }
+
+/* Timer em miniatura (aparece nas outras abas) e escolha de próxima etapa */
+.mini { position:absolute; right:32px; bottom:32px; z-index:20; display:flex; align-items:center; gap:10px; padding:8px 8px 8px 16px; border-radius:26px; overflow:hidden }
+.mini-abrir { border:0; background:none; padding:0; text-align:left; display:flex; flex-direction:column; gap:1px }
+.mini-fase { font-size:11px; color:var(--texto2) }
+.mini-tempo { font-family:'Outfit Variable','Inter Variable',sans-serif; font-size:22px; font-weight:300; font-variant-numeric:tabular-nums;
+  color:color-mix(in srgb, var(--laranja) calc(var(--calor) * 100%), var(--texto)) }
+.mini-barra { position:absolute; left:0; bottom:0; height:3px; background:var(--destaque) }
+.proxima { display:flex; align-items:center; gap:12px }
+
+/* Sprints */
+.cartoes-sprint { display:flex; gap:14px; margin-bottom:24px }
+.cartao-sprint { flex:1; max-width:190px; padding:16px 18px; border-radius:20px; background:var(--campo); border:1px solid var(--borda) }
+.sprint-num { font-family:'Outfit Variable','Inter Variable',sans-serif; font-size:44px; font-weight:200; line-height:1 }
+.sprint-nome { font-size:13px; font-weight:500; margin:8px 0 2px }
+.barras { display:flex; align-items:flex-end; gap:10px; height:110px; margin-bottom:24px }
+.barra-col { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:4px; width:38px; font-size:11px; color:var(--texto2) }
+.barra-fill { width:100%; border-radius:8px; background:var(--destaque); transition:height .3s ease }
+.mes-grade { display:grid; grid-template-columns:repeat(7, 36px); gap:6px; margin-bottom:24px }
+.dia { height:36px; border-radius:10px; font-size:11px; display:flex; align-items:center; justify-content:center }
+.dia.hoje { outline:1.5px solid var(--texto2); outline-offset:1px }
+.sprint-item { display:flex; gap:16px; font-size:13px; padding:9px 0; border-top:1px solid var(--borda) }
+
+/* Meta de sprints (dentro do anel) */
+.meta-texto { display:flex; align-items:center; gap:5px; font-size:13px }
+.meta-barra { width:110px; height:4px; border-radius:2px; background:var(--trilho); overflow:hidden; margin-top:4px }
+.meta-fill { height:100%; border-radius:2px; background:var(--destaque); transition:width .4s ease }
+.valor-tempo { min-width:62px }
+
+/* Mascote, sequência de dias, moedas (versão 1.0.2) */
+.canto { position:absolute; bottom:0; display:flex; z-index:1 }
+.canto-esq { left:0; flex-direction:column; align-items:flex-start; gap:8px }
+.canto-dir { right:0 }
+.chip { display:inline-flex; align-items:center; gap:6px; padding:4px 12px 4px 8px; border-radius:16px; font-size:12px; font-weight:500; white-space:nowrap }
+.mascote { color:var(--texto); transform-origin:50% 90%; animation:respirar 3.4s ease-in-out infinite }
+.mascote.sono { animation-duration:5.5s }
+.mascote.triste { opacity:.55; animation:none; transform:rotate(-6deg) }
+@keyframes respirar { 0%, 100% { transform:scale(1) } 50% { transform:scale(1.05) } }
+.tomate-fogo { overflow:visible }
+.chama { transform-box:fill-box; transform-origin:50% 100%; animation:chama 1.8s ease-in-out infinite }
+@keyframes chama { 0%, 100% { transform:scale(1, 1) } 50% { transform:scale(1.05, 1.08) } }
+.pomo-topo { display:flex; align-items:center; gap:18px; margin-bottom:22px }
+.pomo-msg { font-size:15px; font-weight:600; margin-bottom:10px }
+.pomo-stats { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px }
+.toast { position:absolute; left:50%; bottom:28px; transform:translateX(-50%); z-index:30; display:flex; align-items:center; gap:8px; padding:10px 18px; border-radius:22px; font-size:14px; font-weight:600; animation:toast 4s ease forwards }
+@keyframes toast { 0% { opacity:0; transform:translate(-50%, 10px) } 8%, 85% { opacity:1; transform:translate(-50%, 0) } 100% { opacity:0; transform:translate(-50%, -6px) } }

@@ -1,0 +1,27 @@
+# Configuração do instalador do Windows (electron-builder)
+appId: com.jonaschdev.pomochan
+productName: Pomo-chan
+directories:
+  buildResources: build
+files:
+  - '!**/.vscode/*'
+  - '!src/*'
+  - '!electron.vite.config.{js,ts,mjs,cjs}'
+  - '!{.eslintcache,eslint.config.mjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}'
+  - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
+asarUnpack:
+  - resources/**
+win:
+  executableName: Pomo-chan
+  target:
+    - target: nsis
+      arch: x64
+nsis:
+  oneClick: true
+  perMachine: false
+  artifactName: Pomo-chan-Setup-${version}.${ext}
+  shortcutName: Pomo-chan
+  uninstallDisplayName: Pomo-chan
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+npmRebuild: false

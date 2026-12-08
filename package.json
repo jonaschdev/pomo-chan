@@ -1,0 +1,16 @@
+{
+  "name": "pomo-chan",
+  "version": "1.0.2",
+  "description": "Pomodoro para estudantes",
+  "main": "./out/main/index.js",
+  "author": "Jonas Cavalcante",
+  "homepage": "https://github.com/jonaschdev",
+  "private": true,
+  "scripts": {
+    "dev": "electron-vite dev",
+    "start": "electron-vite preview",
+    "build": "electron-vite build",
+    "build:unpack": "npm run build && electron-builder --dir",
+    "build:win": "npm run build && electron-builder --win"
+  }
+}
